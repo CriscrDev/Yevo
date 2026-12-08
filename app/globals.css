@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+/* dark: sigue el atributo data-theme, no la preferencia del sistema */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Colores de marca fijos */
+@theme {
+  --color-ink: #12140f;
+  --color-lime: #b6f23a;
+  --color-forest: #2f5d12;
+  --color-cream: #f6f8ef;
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Tema claro por defecto; [data-theme="dark"] lo invierte. */
+:root {
+  --surface: #f6f8ef;
+  --fg: #12140f;
+  --muted: #53594a;
+  --card: #ffffff;
+  --border: rgb(83 89 74 / 0.3);
+  --accent: #2f5d12;
+  --focus: #2f5d12;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --surface: #12140f;
+  --fg: #f6f8ef;
+  --muted: #b5bca9;
+  --card: #1c1f17;
+  --border: rgb(181 188 169 / 0.3);
+  --accent: #b6f23a;
+  --focus: #b6f23a;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+    color: var(--fg);
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  /* Secciones en verde hondo: el foco debe ser lima para verse */
+  .on-ink :focus-visible {
+    outline-color: var(--color-lime);
+  }
+}
+
+/* Movimiento: solo transform y opacity. Curva fuerte de salida; nada de ease-in en UI. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes float {
+  50% { transform: translateY(-12px); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+
+.enter {
+  animation: rise 600ms var(--ease-out-strong) both;
+}
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+.spin {
+  animation: spin 30s linear infinite;
+}
+.marquee-track {
+  animation: marquee 28s linear infinite;
+}
+.pulse-ring {
+  animation: pulse-ring 2.4s var(--ease-out-strong) infinite;
+}
+
+/* Revela al entrar en pantalla. Sin soporte de view(), el contenido se ve de inmediato. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise 700ms var(--ease-out-strong) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+  .draw {
+    animation: draw 1.8s var(--ease-out-strong) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 50%;
+  }
+}
+
+.press {
+  transition: transform 150ms var(--ease-out-strong);
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    transition: transform 220ms var(--ease-out-strong);
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .reveal {
+    animation-name: fade;
+    animation-timeline: auto;
+    animation-delay: 0ms !important;
+  }
+  .float,
+  .spin,
+  .marquee-track,
+  .pulse-ring,
+  .draw {
+    animation: none !important;
+  }
+  .route-dot {
+    display: none;
+  }
+  .press:active,
+  .lift:hover {
+    transform: none;
+  }
+}
